@@ -43,6 +43,8 @@
 
 ## Superによるアプリ操作
 
+Super+Enter（Cmd+Enter）の端末起動は解除している。
+
 `bindings.lua` は必要なショートカットだけをCtrl相当に変換する。
 Ctrlキー自体は変更せず、端末内のCtrl+CやxremapのEmacs風操作と併用する。
 

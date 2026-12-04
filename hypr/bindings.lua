@@ -1,3 +1,6 @@
+-- Release Cmd/Super+Enter from Omarchy's terminal launcher.
+hl.unbind("SUPER + RETURN")
+
 -- Keep Omarchy's universal SUPER+C/V/X clipboard bindings.
 -- Forward selected application shortcuts without changing physical Ctrl keys.
 local function has_tag(window, expected)
