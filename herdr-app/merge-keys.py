@@ -44,20 +44,36 @@ def merge_keys(data: dict, system: str) -> tuple[bool, list[str]]:
             f"herdr-app: global.{trigger_key} は既に {current!r} が設定されているため変更しませんでした"
         )
 
-    input_section = "mod:go-to > Input"
-    input_map = data.setdefault(input_section, {})
-    if not isinstance(input_map, dict):
-        raise ValueError(f"keys.json: '{input_section}' must be an object")
+    section_bindings = (
+        (
+            "mod:go-to",
+            (("ctrl-p", "go-to.up"), ("ctrl-n", "go-to.down")),
+        ),
+        (
+            "mod:go-to > Input",
+            (
+                ("up", "go-to.up"),
+                ("down", "go-to.down"),
+                ("ctrl-p", "go-to.up"),
+                ("ctrl-n", "go-to.down"),
+            ),
+        ),
+    )
 
-    for key, action in (("up", "go-to.up"), ("down", "go-to.down")):
-        existing = input_map.get(key)
-        if existing is None:
-            input_map[key] = action
-            changed = True
-        elif existing != action:
-            notes.append(
-                f"herdr-app: {input_section}.{key} は既に {existing!r} が設定されているため変更しませんでした"
-            )
+    for section, bindings in section_bindings:
+        section_map = data.setdefault(section, {})
+        if not isinstance(section_map, dict):
+            raise ValueError(f"keys.json: '{section}' must be an object")
+
+        for key, action in bindings:
+            existing = section_map.get(key)
+            if existing is None:
+                section_map[key] = action
+                changed = True
+            elif existing != action:
+                notes.append(
+                    f"herdr-app: {section}.{key} は既に {existing!r} が設定されているため変更しませんでした"
+                )
 
     return changed, notes
 
