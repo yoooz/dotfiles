@@ -3,10 +3,10 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: bash ask-claude.sh [project-directory] < consultation.txt
+Usage: bash ask-claude.sh [--input-file consultation.txt] [project-directory]
 
 Claude に設計・コードの相談をする。プロジェクトの既定値は現在のディレクトリ。
-相談文は標準入力、返答は標準出力。Claude は Read・Glob・Grep のみ利用できる。
+相談文は --input-file または標準入力、返答は標準出力。Claude は Read・Glob・Grep のみ利用できる。
 モデルを指定する場合: ASK_CLAUDE_MODEL=... bash ask-claude.sh ...
 USAGE
 }
@@ -14,6 +14,15 @@ USAGE
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
   usage
   exit 0
+fi
+input_file=""
+if [[ "${1:-}" == "--input-file" ]]; then
+  if (( $# < 2 )) || [[ -z "$2" ]]; then
+    echo "Error: --input-file の後に相談文のファイルを指定してください。" >&2
+    exit 2
+  fi
+  input_file="$2"
+  shift 2
 fi
 if (( $# > 1 )); then
   usage >&2
@@ -34,11 +43,15 @@ if [[ ! -d "$project_dir" ]]; then
   echo "Error: プロジェクトディレクトリが存在しません: $project_dir" >&2
   exit 2
 fi
-if [[ -t 0 ]]; then
+if [[ -z "$input_file" && -t 0 ]]; then
   echo "Error: 相談文を標準入力で渡してください。--help で使用方法を確認できます。" >&2
   exit 2
 fi
-consultation=$(cat)
+if [[ -n "$input_file" ]]; then
+  consultation=$(cat -- "$input_file")
+else
+  consultation=$(cat)
+fi
 if [[ ! "$consultation" =~ [^[:space:]] ]]; then
   echo "Error: 相談文が空です。" >&2
   exit 2

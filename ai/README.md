@@ -10,7 +10,9 @@ ai/
 │   ├── settings.json  # Claude Code 固有の設定
 │   └── scripts/       # 通知・ステータスライン
 ├── codex/
-│   └── config.toml    # Codex 固有の設定
+│   ├── config.toml    # Codex 固有の設定
+│   ├── rules/         # 通常操作の承認ルール
+│   └── install-rules.py # 端末固有パスを含むルールを導入
 └── antigravity/
     ├── settings.json # CLI にマージする設定
     ├── install.sh    # Antigravity 設定だけを適用
@@ -30,6 +32,7 @@ ai/
 | `ai/antigravity/statusline.py` | `~/.gemini/antigravity-cli/statusline.py` |
 
 `CODEX_HOME` が設定されている場合、Codex の配置先は `$CODEX_HOME/` 配下になる。共通指示は `ai/AGENTS.md` を編集し、キャラ設定の参照は symlink を解決した実体の位置を基準にする。
+Codex の配置先に独立した `config.toml` がある場合は、端末固有の設定として保持し、symlink で置き換えない。
 共通指示へのリンクは絶対パスで作成する。リポジトリを移動した場合は、`./install.sh` を再実行する。
 
 Antigravity の `settings.json` は CLI が `trustedWorkspaces` なども保存するため、
@@ -77,6 +80,34 @@ Git のローカル設定は clone で引き継がれず、未設定だと除外
 `projects` 以外の自動書き込み分はレビューして必要なものだけコミットする。
 自分で書く項目のパスは `~` で始める。Codex は `~` を展開するが、`$HOME` などの環境変数は展開しない。
 自動書き込み分の絶対パスは書き換えても次回の自動書き込みで戻るため、そのままにする。
+
+### Codex の承認ルール
+
+`rules/routine.rules` は GitHub の読み取り、ローカルDB、Git の通常操作を許可する。
+`install-rules.py` がこれを `rules/dotfiles-routine.rules` にコピーし、相談スクリプト・Vault の
+端末固有パスを `rules/dotfiles-local.rules` に生成する。`./install.sh` からも呼ばれる。
+ルールだけを更新する場合は次を実行する。既存の `rules/default.rules` と実機の `config.toml` は変更しない。
+
+```bash
+python3 ai/codex/install-rules.py
+```
+
+独立した実機の `config.toml` では、既存の設定を保持して次の書き込み先を追加する。
+
+```toml
+[sandbox_workspace_write]
+writable_roots = ["~/yoooz_vault"]
+```
+
+設定とルールの変更後は Codex を再起動する。リポジトリや `CODEX_HOME` を移動した場合も
+`install-rules.py` を再実行する。`.git` などの保護ディレクトリは writable roots 内でも
+別の承認対象になるため、Vault の Git 操作にもコマンドルールを用意している。
+
+許可ルールはコマンドの先頭に一致し、後続引数をすべて許可する。ローカルDB用の規約や
+force push を除く運用方針は `ai/AGENTS.md` に置き、prefix だけで完全に強制できるとは扱わない。
+既存の広い `default.rules` も引き続き有効なので、新しいルールは既存権限を狭めるものではない。
+`>`、heredoc、環境変数付きの実行では既存prefixに一致しない場合がある。
+通常は結果を実行ツールで受け取り、相談文は各相談スキルの `--input-file` で渡す。
 
 ルートの `AGENTS.md` はこの dotfiles リポジトリでの作業用、`ai/AGENTS.md` は各プロジェクトで使う個人用の指示。自作スキルはルートの `skills/` で管理する。
 

@@ -26,7 +26,14 @@ ln -sfn "${SCRIPT_DIR}/ai/AGENTS.md" "${CODEX_HOME:-${HOME}/.codex}/AGENTS.md"
 # Git に保存する内容から Codex のローカルな projects だけを除外する。
 git -C "${SCRIPT_DIR}" config --local filter.codex-config.clean 'python3 ai/codex/filter-config.py' || exit 1
 git -C "${SCRIPT_DIR}" config --local filter.codex-config.required true || exit 1
-ln -sfn "${SCRIPT_DIR}/ai/codex/config.toml" "${CODEX_HOME:-${HOME}/.codex}/config.toml"
+codex_config="${CODEX_HOME:-${HOME}/.codex}/config.toml"
+# デスクトップが保存した端末固有の独立ファイルを、別OSの設定で置き換えない。
+if [ ! -e "$codex_config" ] || [ -L "$codex_config" ]; then
+  ln -sfn "${SCRIPT_DIR}/ai/codex/config.toml" "$codex_config"
+else
+  printf 'Codex: 既存の独立した config.toml を保持: %s\n' "$codex_config"
+fi
+python3 "${SCRIPT_DIR}/ai/codex/install-rules.py" || exit 1
 ln -sfn "${SCRIPT_DIR}/ai/claude/scripts" "${HOME}/.claude/scripts"
 ln -sfn "${SCRIPT_DIR}/ai/claude/settings.json" "${HOME}/.claude/settings.json"
 bash "${SCRIPT_DIR}/ai/antigravity/install.sh" || exit 1

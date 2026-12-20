@@ -49,7 +49,14 @@ Claude に使わせるツールは `Read`・`Glob`・`Grep` だけで、シェ�
 ## 呼び出し
 
 `<SKILL_DIR>` は、この `SKILL.md` があるディレクトリの絶対パスに置き換える。
-対象プロジェクトを第1引数、相談文を標準入力で渡す。引用付き heredoc にして、
+Codex では相談文を UTF-8 のファイルに作り、`--input-file` を使う。heredoc や
+リダイレクトがないコマンドなら、相談文が変わってもスクリプトの許可ルールを再利用できる。
+
+```bash
+bash "<SKILL_DIR>/scripts/ask-claude.sh" --input-file /tmp/consultation.txt "/absolute/path/to/project"
+```
+
+標準入力にも対応する。対象プロジェクトを第1引数、相談文を引用付き heredoc で渡し、
 相談文中のバッククォートや `$()` をシェルで展開させない。
 
 ```bash

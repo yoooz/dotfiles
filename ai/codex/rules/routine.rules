@@ -1,0 +1,33 @@
+# 継続承認された通常操作。手動・自動追加の default.rules とは別に管理する。
+# prefix_rule は後続引数を制限しない。接続先・破壊的オプションは依頼範囲を確認する。
+
+# GitHub: 読み取り。API は HTTP メソッドを先に明示する。
+prefix_rule(pattern=["gh", "pr", ["view", "list", "diff", "checks", "status"]], decision="allow", match=["gh pr checks 123 --watch"], not_match=["gh pr comment 123", "gh pr merge 123"])
+prefix_rule(pattern=["gh", "issue", ["view", "list", "status"]], decision="allow")
+prefix_rule(pattern=["gh", "repo", ["view", "list"]], decision="allow")
+prefix_rule(pattern=["gh", "run", ["view", "list", "watch"]], decision="allow")
+prefix_rule(pattern=["gh", "workflow", ["view", "list"]], decision="allow")
+prefix_rule(pattern=["gh", "release", ["view", "list", "download"]], decision="allow")
+prefix_rule(pattern=["gh", "search", ["code", "commits", "issues", "prs", "repos"]], decision="allow")
+prefix_rule(pattern=["gh", "gist", ["view", "list"]], decision="allow")
+prefix_rule(pattern=["gh", "status"], decision="allow")
+prefix_rule(pattern=["gh", "api", ["--method", "-X"], "GET"], decision="allow", match=["gh api --method GET repos/cli/cli"], not_match=["gh api --method POST repos/cli/cli/issues"])
+
+# Git: master/main を含む、依頼の達成に必要な通常操作。
+prefix_rule(pattern=["git", ["status", "diff", "log", "show", "grep", "rev-parse", "ls-files", "ls-tree", "ls-remote"]], decision="allow")
+prefix_rule(pattern=["git", ["fetch", "pull", "add", "commit", "push", "switch", "checkout", "merge", "merge-tree", "mv", "cherry-pick", "rebase", "apply"]], decision="allow", match=["git push origin master", "git merge-tree --write-tree HEAD origin/master"], not_match=["git reset --hard", "git clean -fd"])
+prefix_rule(pattern=["git", "branch", ["--list", "--show-current", "-a", "-r", "-m"]], decision="allow")
+prefix_rule(pattern=["git", "worktree", ["add", "list", "move"]], decision="allow")
+
+# Supabase: ローカル環境。remote 用の --linked / --db-url は継続承認の対象外。
+prefix_rule(pattern=["supabase", ["start", "stop", "status"]], decision="allow")
+prefix_rule(pattern=["supabase", "test", "db", "--local"], decision="allow")
+prefix_rule(pattern=["supabase", "db", ["reset", "push", "diff", "lint", "dump"], "--local"], decision="allow")
+prefix_rule(pattern=["npx", "supabase", ["start", "stop", "status"]], decision="allow")
+prefix_rule(pattern=["npx", "supabase", "test", "db", "--local"], decision="allow")
+prefix_rule(pattern=["npx", "supabase", "db", ["reset", "push", "diff", "lint", "dump"], "--local"], decision="allow")
+prefix_rule(pattern=["npx", "--no-install", "supabase", ["start", "stop", "status"]], decision="allow")
+prefix_rule(pattern=["npx", "--no-install", "supabase", "test", "db", "--local"], decision="allow")
+prefix_rule(pattern=["npx", "--no-install", "supabase", "db", ["reset", "push", "diff", "lint", "dump"], "--local"], decision="allow", match=["npx --no-install supabase db reset --local --yes"], not_match=["npx --no-install supabase db reset --linked"])
+# ローカルDBを扱うことを package.json で確認してから使う。
+prefix_rule(pattern=["npm", "run", ["supabase:start", "supabase:stop", "supabase:env", "supabase:test", "supabase:test:imports", "supabase:test:concurrency", "supabase:test:functions"]], decision="allow")
