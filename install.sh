@@ -17,6 +17,7 @@ for layout_file in "${SCRIPT_DIR}"/herdr-app/layouts/*.json; do
   [ -f "$layout_file" ] || continue
   ln -sfn "$layout_file" "${HOME}/.config/herdr-app/layouts/$(basename "$layout_file")"
 done
+python3 "${SCRIPT_DIR}/herdr-app/merge-keys.py" || exit 1
 ln -sfn ${SCRIPT_DIR}/nvim ${HOME}/.config/nvim
 ln -sf ${SCRIPT_DIR}/ideavimrc ${HOME}/.ideavimrc
 ln -sf ${SCRIPT_DIR}/vimrc ${HOME}/.vimrc

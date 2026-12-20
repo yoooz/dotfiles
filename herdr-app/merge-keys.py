@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Merge mod keybindings into ~/.config/herdr-app/keys.json without clobbering defaults."""
+
+from __future__ import annotations
+
+import json
+import os
+import platform
+import sys
+import tempfile
+from pathlib import Path
+
+
+def keys_path() -> Path:
+    app_home = os.environ.get("HERDR_APP_HOME")
+    if app_home:
+        return Path(app_home) / "keys.json"
+    xdg_config = os.environ.get("XDG_CONFIG_HOME")
+    base = Path(xdg_config) if xdg_config else Path.home() / ".config"
+    return base / "herdr-app" / "keys.json"
+
+
+def merge_keys(data: dict, system: str) -> tuple[bool, list[str]]:
+    changed = False
+    notes: list[str] = []
+
+    global_map = data.setdefault("global", {})
+    if not isinstance(global_map, dict):
+        raise ValueError("keys.json: 'global' must be an object")
+
+    if system == "Darwin":
+        trigger_key = "cmd-p"
+        replaceable = {None, "mod.open:picker"}
+    else:
+        trigger_key = "alt-p"
+        replaceable = {None}
+
+    current = global_map.get(trigger_key)
+    if current in replaceable:
+        global_map[trigger_key] = "mod.open:go-to"
+        changed = True
+    elif current != "mod.open:go-to":
+        notes.append(
+            f"herdr-app: global.{trigger_key} は既に {current!r} が設定されているため変更しませんでした"
+        )
+
+    input_section = "mod:go-to > Input"
+    input_map = data.setdefault(input_section, {})
+    if not isinstance(input_map, dict):
+        raise ValueError(f"keys.json: '{input_section}' must be an object")
+
+    for key, action in (("up", "go-to.up"), ("down", "go-to.down")):
+        existing = input_map.get(key)
+        if existing is None:
+            input_map[key] = action
+            changed = True
+        elif existing != action:
+            notes.append(
+                f"herdr-app: {input_section}.{key} は既に {existing!r} が設定されているため変更しませんでした"
+            )
+
+    return changed, notes
+
+
+def write_atomic(path: Path, text: str) -> None:
+    target = path.resolve() if path.is_symlink() else path
+    fd, tmp_name = tempfile.mkstemp(prefix=".keys.json.", dir=str(target.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.replace(tmp_name, target)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def main() -> int:
+    path = keys_path()
+    if not path.exists():
+        print(f"herdr-app: keys.json がまだ存在しないためマージをスキップ: {path}")
+        return 0
+
+    raw = path.read_text(encoding="utf-8")
+    data = json.loads(raw)
+    if not isinstance(data, dict):
+        print(f"herdr-app: keys.json のルートがオブジェクトではありません: {path}", file=sys.stderr)
+        return 1
+
+    changed, notes = merge_keys(data, platform.system())
+    for note in notes:
+        print(note)
+
+    if changed:
+        write_atomic(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        print(f"herdr-app: go-to キーバインドをマージしました: {path}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
