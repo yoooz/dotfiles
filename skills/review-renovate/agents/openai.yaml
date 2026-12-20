@@ -1,0 +1,3 @@
+interface:
+  display_name: "Renovate PR レビュー"
+  short_description: "依存更新の差分とCIを調査し、マージ判断を確認なしでPRコメントに残す"

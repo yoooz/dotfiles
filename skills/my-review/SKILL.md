@@ -3,6 +3,7 @@ name: my-review
 description: >
   GitHub PRのURL (例: https://github.com/owner/repo/pull/123) が渡されたら、
   複数の観点ごとにサブエージェントを並列起動して徹底レビューする。
+  Renovate の依存更新 PR は review-renovate を優先する。
   デフォルト観点はコード簡略化とバグ検出。URLと一緒に自由記述で追加観点を渡せる
   (例: 「パフォーマンス観点も」「セキュリティもチェック」)。
 ---
@@ -12,6 +13,8 @@ description: >
 GitHub PR を複数観点で徹底レビューするスキル。観点ごとにサブエージェントを並列起動し、独立したコンテキストでレビューさせてから指摘を集約する。
 
 ## いつ使うか
+
+- Renovate の依存更新 PR をレビューする場合は、利用可能な `review-renovate` を使う。このスキルの固定的な並列レビューは併用しない。
 
 - ユーザーが GitHub PR URL (`https://github.com/<owner>/<repo>/pull/<n>`) を渡した
 - URLと一緒に自由記述の追加観点が含まれている場合は、それを観点に追加する

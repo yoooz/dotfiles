@@ -16,7 +16,7 @@ skill は出自によって管理方法を分ける：
 
 | スキル | Codex | Claude Code | Antigravity CLI |
 |---|---|---|---|
-| `craft-review` / `jot` / `my-review` | ✓ | ✓ | — |
+| `craft-review` / `jot` / `my-review` / `review-renovate` | ✓ | ✓ | — |
 | `ask-claude` | ✓ | — | ✓ |
 | `ask-codex` | — | ✓ | ✓ |
 | `ask-agy` | ✓ | ✓ | — |
@@ -46,6 +46,14 @@ gh skill install yoooz/dotfiles ask-agy --agent codex --scope user
 ```
 
 構成の検証: repository root で `gh skill publish --dry-run` を実行する。
+
+### Renovate の依存更新 PR をレビューする
+
+[`review-renovate`](review-renovate/SKILL.md) は、更新元のソース差分・利用側の影響・CI を確認し、
+調査結果を事前確認なしで PR にコメントする。大量のコード調査は一段軽いモデルのサブエージェントへ委任する。
+マージ判断・操作はユーザーが行う。通常の PR コメント確認ルールへの例外は `ai/AGENTS.md` にも記載する。
+
+呼び出し例: `$review-renovate https://github.com/owner/repo/pull/123`
 
 ### Codex から Claude に相談する
 
