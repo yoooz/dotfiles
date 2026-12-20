@@ -19,6 +19,7 @@ skill は出自によって管理方法を分ける：
 | `craft-review` / `jot` / `my-review` | ✓ | ✓ | — |
 | `ask-claude` | ✓ | — | ✓ |
 | `ask-codex` | — | ✓ | ✓ |
+| `ask-agy` | ✓ | ✓ | — |
 
 Codex 用は `~/.agents/skills/` と `${CODEX_HOME:-~/.codex}/skills/`、Claude Code 用は
 `~/.claude/skills/` に配置する。Codex の CLI とデスクトップ環境の両方に対応するため、
@@ -40,6 +41,8 @@ gh skill install yoooz/dotfiles craft-review --agent claude-code --scope user
 gh skill install yoooz/dotfiles ask-claude --agent codex --scope user
 # Claude から Codex に相談する skill
 gh skill install yoooz/dotfiles ask-codex --agent claude-code --scope user
+# Codex から Antigravity に相談する skill（Claude Code は --agent claude-code）
+gh skill install yoooz/dotfiles ask-agy --agent codex --scope user
 ```
 
 構成の検証: repository root で `gh skill publish --dry-run` を実行する。
@@ -74,9 +77,21 @@ codex-cli 0.153.4 で利用できるオプションを使う。モデルと reas
 `~/.codex/config.toml` を引き継ぐ。相談は毎回独立し、セッションは保存しない。
 具体的な動作と呼び出し方法は [`ask-codex/SKILL.md`](ask-codex/SKILL.md) を参照。
 
-`ask-claude` と `ask-codex` は互いに再帰ガードを持つ。各スクリプトは起動時に
-`ASK_CLAUDE=1` / `ASK_CODEX=1` を export し、相手側のスクリプトはそのマーカーや
-`CLAUDECODE` / `CODEX_SESSION_ID` を見て、Claude と Codex が相談し合うループを拒否する。
+### Codex・Claude Code から Antigravity に相談する
+
+`ask-agy` を導入すると、「agy にこの設計を相談して」や「Antigravity にレビューして」と
+依頼できる。Codex では `$ask-agy`、Claude Code では `/ask-agy` でも呼び出せる。
+重要な設計判断・複雑な実装判断での能動的な相談も、既存の相談スキルと同じ方針。
+
+前提は Python 3 とログイン済みの Antigravity CLI（`agy`）。agy 1.5.18 で動作確認。
+モデル・推論設定は agy の既定値を引き継ぎ、`ASK_AGY_MODEL` でモデルを指定できる。
+ファイル編集・コマンド・MCP・ブラウザ操作を拒否するセッション設定で呼び出す。
+毎回新しい会話だが、会話・ログ保存やフック等の読み込みは無効化しない。
+具体的な制約と呼び出し方法は [`ask-agy/SKILL.md`](ask-agy/SKILL.md) を参照。
+
+3つの相談スクリプトは起動時に `ASK_CLAUDE=1` / `ASK_CODEX=1` / `ASK_AGY=1` を
+子プロセスへ渡し、相談先からさらに別の相談先を呼ぶループを拒否する。
+呼び出し先自身のセッションを示す環境変数でも再帰を検出する。
 
 ### Antigravity CLI から Codex・Claude に相談する
 

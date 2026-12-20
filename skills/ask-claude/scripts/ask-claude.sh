@@ -19,9 +19,8 @@ if (( $# > 1 )); then
   usage >&2
   exit 2
 fi
-# Claude Code のセッション内、または ask-codex 経由で起動された Codex からの呼び出しは、
-# Claude と Codex が互いに相談し合う再帰になるため拒否する。
-if [[ -n "${CLAUDECODE:-}" || -n "${ASK_CODEX:-}" ]]; then
+# Claude Code 自身や、別の相談スキル経由で起動されたエージェントからの再帰を拒否する。
+if [[ -n "${CLAUDECODE:-}" || -n "${ASK_CODEX:-}" || -n "${ASK_AGY:-}" ]]; then
   echo "Error: Codex または Antigravity CLI から使ってください。Claude Code 自身や相談先からの再帰呼び出しはできません。" >&2
   exit 2
 fi
