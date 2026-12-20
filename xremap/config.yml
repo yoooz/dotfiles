@@ -1,5 +1,13 @@
 # GUI-wide Emacs movement. Application filters use Hyprland's window class.
 keymap:
+  - name: Prevent accidental tab closing in Chrome
+    exact_match: true
+    application:
+      only: '/^google-chrome$/'
+    remap:
+      # Herdr uses Ctrl+w as its prefix. Ctrl+q then Ctrl+w still closes a tab.
+      C-w: []
+
   - name: Emacs basics outside terminals and editors
     # Keep Ctrl+Shift+F, Ctrl+Alt+F, etc. available to applications.
     exact_match: true

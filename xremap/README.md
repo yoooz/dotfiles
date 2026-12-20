@@ -14,8 +14,11 @@ GUI 全般の移動・削除を Emacs 風にする。macOS には適用しない
 | Ctrl+h / d | Backspace / Delete |
 | Ctrl+k | Shift+End → Backspace（行末まで削除） |
 | Ctrl+q | 次のキー操作だけ変換せず送る |
+| Ctrl+w（Chrome のみ） | 無効化（herdr の prefix 操作によるタブ閉じの誤爆防止） |
 
 `Ctrl+q → Ctrl+f` で検索、`Ctrl+q → Ctrl+a` で全選択。その次から変換が復帰する。
+Chrome で意図してタブを閉じるときは `Ctrl+q → Ctrl+w` を使う。
+この無効化はクラスが `google-chrome` のウィンドウ全体（ブラウザー内のエディターを含む）に適用する。
 左右どちらの Ctrl も対象。`exact_match: true` により、Ctrl+Shift+f など追加修飾キーを含む操作は変更しない。
 CapsLock や修飾キー単体も変更しない。
 
@@ -103,6 +106,7 @@ Chrome とチャット入力欄の未送信テキストで以下を確認する�
 
 - 移動・行頭/行末・削除、長押し、日本語入力の変換中と確定後の操作。
 - Ctrl+q → Ctrl+f で検索、Ctrl+q → Ctrl+a で全選択、その次の操作では変換が復帰する。
+- Chrome で Ctrl+w はタブを閉じず、Ctrl+q → Ctrl+w では閉じる（確認には空のタブを使う）。
 - Ghostty と使用する IDE では元のショートカットが維持される。
 - 再ログイン後に一般ユーザーの xremap が一つ起動する。
 - キーボードを再接続しても変換が継続する。
