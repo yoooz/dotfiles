@@ -1,6 +1,11 @@
 -- Release Cmd/Super+Enter from Omarchy's terminal launcher.
 hl.unbind("SUPER + RETURN")
 
+-- Replace Omarchy's terminal-only direct-input shortcut with an IME toggle.
+-- Herdr uses Ctrl+w here, so Ctrl+Space can be consumed in every application.
+hl.unbind("CTRL + SPACE")
+o.bind("CTRL + SPACE", "Toggle Japanese input", "fcitx5-remote --check -t")
+
 -- Keep Omarchy's universal SUPER+C/V/X clipboard bindings.
 -- Forward selected application shortcuts without changing physical Ctrl keys.
 local function has_tag(window, expected)
