@@ -8,6 +8,15 @@ SCRIPT_DIR=$(
 ln -sf ${SCRIPT_DIR}/zshrc ${HOME}/.zshrc
 mkdir -p ${HOME}/.config/herdr
 ln -sf ${SCRIPT_DIR}/herdr/config.toml ${HOME}/.config/herdr/config.toml
+mkdir -p "${HOME}/.config/herdr-app/mods" "${HOME}/.config/herdr-app/layouts"
+for mod_dir in "${SCRIPT_DIR}"/herdr-app/mods/*/; do
+  [ -d "$mod_dir" ] || continue
+  ln -sfn "${mod_dir%/}" "${HOME}/.config/herdr-app/mods/$(basename "$mod_dir")"
+done
+for layout_file in "${SCRIPT_DIR}"/herdr-app/layouts/*.json; do
+  [ -f "$layout_file" ] || continue
+  ln -sfn "$layout_file" "${HOME}/.config/herdr-app/layouts/$(basename "$layout_file")"
+done
 ln -sfn ${SCRIPT_DIR}/nvim ${HOME}/.config/nvim
 ln -sf ${SCRIPT_DIR}/ideavimrc ${HOME}/.ideavimrc
 ln -sf ${SCRIPT_DIR}/vimrc ${HOME}/.vimrc
