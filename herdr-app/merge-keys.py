@@ -29,20 +29,25 @@ def merge_keys(data: dict, system: str) -> tuple[bool, list[str]]:
         raise ValueError("keys.json: 'global' must be an object")
 
     if system == "Darwin":
-        trigger_key = "cmd-p"
-        replaceable = {None, "mod.open:picker"}
-    else:
-        trigger_key = "alt-p"
-        replaceable = {None}
-
-    current = global_map.get(trigger_key)
-    if current in replaceable:
-        global_map[trigger_key] = "mod.open:go-to"
-        changed = True
-    elif current != "mod.open:go-to":
-        notes.append(
-            f"herdr-app: global.{trigger_key} は既に {current!r} が設定されているため変更しませんでした"
+        global_bindings = (
+            ("cmd-p", "mod.open:go-to", {None, "mod.open:picker"}),
+            ("ctrl-cmd-g", "layout.toggle:panel", {None}),
         )
+    else:
+        global_bindings = (
+            ("alt-p", "mod.open:go-to", {None}),
+            ("alt-g", "layout.toggle:panel", {None}),
+        )
+
+    for trigger_key, action, replaceable in global_bindings:
+        current = global_map.get(trigger_key)
+        if current in replaceable:
+            global_map[trigger_key] = action
+            changed = True
+        elif current != action:
+            notes.append(
+                f"herdr-app: global.{trigger_key} は既に {current!r} が設定されているため変更しませんでした"
+            )
 
     section_bindings = (
         (
@@ -111,7 +116,7 @@ def main() -> int:
 
     if changed:
         write_atomic(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-        print(f"herdr-app: go-to キーバインドをマージしました: {path}")
+        print(f"herdr-app: mod キーバインドをマージしました: {path}")
 
     return 0
 
