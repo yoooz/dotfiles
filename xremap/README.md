@@ -2,7 +2,7 @@
 
 GUI 全般の移動・削除を Emacs 風にする。macOS には適用しない。
 端末・IDE・Emacs・Vim/Neovim GUI は `config.yml` の `application.not` で除外する。
-実機で確認したクラスは Chrome が `google-chrome`、ChatGPT が `chatgpt`、Ghostty が `com.mitchellh.ghostty`。
+実機で確認したクラスは Chrome が `google-chrome`、ChatGPT が `chatgpt`、Ghostty が `com.mitchellh.ghostty`、Herdr が `herdr-app`。
 ほかの除外条件は一般的なクラス名で、新しいアプリを導入したら実クラスを確認する。
 
 ## キー操作

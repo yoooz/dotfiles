@@ -13,8 +13,8 @@ keymap:
     exact_match: true
     application:
       not:
-        # Terminals (Ghostty's class was checked on this machine).
-        - '/(?i)^(com\.mitchellh\.ghostty|ghostty|alacritty|kitty|foot|footclient)$/'
+        # Terminals (Ghostty's and Herdr's classes were checked on this machine).
+        - '/(?i)^(com\.mitchellh\.ghostty|ghostty|herdr-app|alacritty|kitty|foot|footclient)$/'
         - '/(?i)^(org\.wezfurlong\.wezterm|wezterm|org\.gnome\.(terminal|console|ptyxis)|gnome-terminal(-server)?|kgx|konsole|org\.kde\.konsole|com\.system76\.cosmicterm)$/'
         - '/(?i)^(xterm|uxterm|urxvt|rxvt|st|st-256color|xfce4-terminal|tilix|com\.gexperts\.tilix|terminator|terminology|guake|yakuake|tilda|sakura|qterminal|lxterminal|mate-terminal|io\.alacritty\.alacritty|com\.rastersoft\.ddterm|rio|com\.rioterm\.rio|warp|dev\.warp\.Warp(-Stable)?)$/'
         # Emacs, Vim and Neovim GUIs.
